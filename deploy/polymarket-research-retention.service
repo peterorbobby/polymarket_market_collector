@@ -1,0 +1,8 @@
+[Unit]
+Description=Delete expired Polymarket research collector data
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/polymarket-market-collector-research
+ExecStart=/usr/bin/python3 /usr/local/libexec/polymarket-research-retention.py

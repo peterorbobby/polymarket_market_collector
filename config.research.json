@@ -1,0 +1,428 @@
+{
+  "interval_seconds": 300,
+  "discovery_interval_seconds": 120,
+  "data_dir": "data/research",
+  "state_dir": "state/research",
+  "retention_days": 0,
+  "subjects": [
+    {
+      "name": "crypto_noon",
+      "query": "crypto_noon",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "weekly",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^(bitcoin|ethereum)-(above-on|price-on)-[a-z]+-\\d+-20\\d{2}$",
+      "market_filters": {
+        "description": "(?=[\\s\\S]*Binance)(?=[\\s\\S]*(?:12:00|noon))"
+      },
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 60,
+      "future_only": true
+    },
+    {
+      "name": "big5_moneyline",
+      "query": "big5_moneyline",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^(?:epl|lal|bun|sea|fl1)-[a-z0-9]+-[a-z0-9]+-20\\d{2}-\\d\\d-\\d\\d$",
+      "market_filters": {
+        "sportsMarketType": "^moneyline$",
+        "slug": "^(?:epl|lal|bun|sea|fl1)-[a-z0-9]+-[a-z0-9]+-20\\d{2}-\\d\\d-\\d\\d-(?:draw|[a-z0-9]{2,6})$"
+      },
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 60,
+      "future_only": true,
+      "discovery_tags": [
+        "premier-league",
+        "la-liga",
+        "bundesliga",
+        "sea",
+        "ligue-1"
+      ]
+    },
+    {
+      "name": "nba_moneyline",
+      "query": "nba_moneyline",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "nba",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^nba-[a-z0-9]+-[a-z0-9]+-20\\d{2}-\\d\\d-\\d\\d$",
+      "market_filters": {
+        "sportsMarketType": "^moneyline$",
+        "slug": "^nba-[a-z0-9]+-[a-z0-9]+-20\\d{2}-\\d\\d-\\d\\d$"
+      },
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 60,
+      "future_only": true
+    },
+    {
+      "name": "nfl_moneyline",
+      "query": "nfl_moneyline",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "nfl",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^nfl-[a-z0-9]+-[a-z0-9]+-20\\d{2}-\\d\\d-\\d\\d$",
+      "market_filters": {
+        "sportsMarketType": "^moneyline$",
+        "slug": "^nfl-[a-z0-9]+-[a-z0-9]+-20\\d{2}-\\d\\d-\\d\\d$"
+      },
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "future_only": true
+    },
+    {
+      "name": "nhl_moneyline",
+      "query": "nhl_moneyline",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "nhl",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^nhl-[a-z0-9]+-[a-z0-9]+-20\\d{2}-\\d\\d-\\d\\d$",
+      "market_filters": {
+        "sportsMarketType": "^moneyline$",
+        "slug": "^nhl-[a-z0-9]+-[a-z0-9]+-20\\d{2}-\\d\\d-\\d\\d$"
+      },
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "future_only": true
+    },
+    {
+      "name": "atp_moneyline",
+      "query": "atp_moneyline",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "tennis",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^atp-[a-z0-9]+-[a-z0-9]+-20\\d{2}-\\d\\d-\\d\\d$",
+      "market_filters": {
+        "sportsMarketType": "^moneyline$",
+        "slug": "^atp-[a-z0-9]+-[a-z0-9]+-20\\d{2}-\\d\\d-\\d\\d(?:-\\d+)?$"
+      },
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "future_only": true
+    },
+    {
+      "name": "wta_moneyline",
+      "query": "wta_moneyline",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "tennis",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^wta-[a-z0-9]+-[a-z0-9]+-20\\d{2}-\\d\\d-\\d\\d$",
+      "market_filters": {
+        "sportsMarketType": "^moneyline$",
+        "slug": "^wta-[a-z0-9]+-[a-z0-9]+-20\\d{2}-\\d\\d-\\d\\d(?:-\\d+)?$"
+      },
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "future_only": true
+    },
+    {
+      "name": "cs2_moneyline",
+      "query": "cs2_moneyline",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "counter-strike-2",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^cs2-[a-z0-9]+-[a-z0-9]+-20\\d{2}-\\d\\d-\\d\\d$",
+      "market_filters": {
+        "sportsMarketType": "^moneyline$",
+        "slug": "^cs2-[a-z0-9]+-[a-z0-9]+-20\\d{2}-\\d\\d-\\d\\d(?:-\\d+)?$"
+      },
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "future_only": true
+    },
+    {
+      "name": "lol_moneyline",
+      "query": "lol_moneyline",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "league-of-legends",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^lol-[a-z0-9]+-[a-z0-9]+-20\\d{2}-\\d\\d-\\d\\d$",
+      "market_filters": {
+        "sportsMarketType": "^moneyline$",
+        "slug": "^lol-[a-z0-9]+-[a-z0-9]+-20\\d{2}-\\d\\d-\\d\\d(?:-\\d+)?$"
+      },
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "future_only": true
+    },
+    {
+      "name": "nba_spreads",
+      "query": "nba_spreads",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "nba",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^nba-[a-z0-9]+-[a-z0-9]+-20\\d{2}-\\d\\d-\\d\\d$",
+      "market_filters": {
+        "sportsMarketType": "^spreads$",
+        "slug": "^nba-.*-20\\d{2}-\\d\\d-\\d\\d-spread-"
+      },
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "future_only": true
+    },
+    {
+      "name": "nba_totals",
+      "query": "nba_totals",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "nba",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^nba-[a-z0-9]+-[a-z0-9]+-20\\d{2}-\\d\\d-\\d\\d$",
+      "market_filters": {
+        "sportsMarketType": "^totals$",
+        "slug": "^nba-.*-20\\d{2}-\\d\\d-\\d\\d-total-"
+      },
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "future_only": true
+    },
+    {
+      "name": "crypto_barriers",
+      "query": "crypto_barriers",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "hit-price",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^what-price-will-(bitcoin|ethereum)-hit-(?:in-[a-z]+|[a-z]+-\\d+-(?:[a-z]+-)?\\d+)-20\\d{2}$",
+      "market_filters": {
+        "slug": "(?:reach|dip)"
+      },
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "future_only": true
+    },
+    {
+      "name": "musk_posts",
+      "query": "musk_posts",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "tweets-markets",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^elon-musk-of-tweets-[a-z]+-\\d+-[a-z]+-\\d+(?:-20\\d{2})?$",
+      "market_filters": {},
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "future_only": true
+    },
+    {
+      "name": "daily_high_temperature",
+      "query": "daily_high_temperature",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "daily-temperature",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^highest-temperature-in-.+-on-",
+      "market_filters": {},
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "group_by": "city_from_temperature_title",
+      "future_only": true
+    },
+    {
+      "name": "opening_box_office",
+      "query": "opening_box_office",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "box-office",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^(?!.*-vs-).*opening-weekend-box-office",
+      "market_filters": {},
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "future_only": true
+    },
+    {
+      "name": "us_cpi",
+      "query": "us_cpi",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "cpi",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^(?:[a-z]+-inflation-us-(?:annual|monthly)(?:-|$)|core-cpi-(?:yoy|mom)-)",
+      "market_filters": {},
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "future_only": true
+    },
+    {
+      "name": "fomc",
+      "query": "fomc",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "fed-rates",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^fed-decision-in-",
+      "market_filters": {},
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "future_only": true
+    },
+    {
+      "name": "ecb",
+      "query": "ecb",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "ecb",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^ecb-(?:decision-in-|interest-rates-|interest-rate-decision|deposit-rate)",
+      "market_filters": {},
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "future_only": true
+    },
+    {
+      "name": "us_jobs",
+      "query": "us_jobs",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "jobs-report",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^(?:[a-z]+-unemployment-rate-20\\d{2}|how-many-jobs-added-in-[a-z]+-20\\d{2}|(?:us-)?non-?farm-payrolls?-.*)$",
+      "market_filters": {},
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "future_only": true
+    },
+    {
+      "name": "wti_barriers",
+      "query": "wti_barriers",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "hit-price",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^what-price-will-wti-hit-",
+      "market_filters": {},
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "future_only": true
+    },
+    {
+      "name": "equity_close",
+      "query": "equity_close",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "stocks",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": ".+",
+      "market_filters": {
+        "question": "\\bclose (?:above|between)"
+      },
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "future_only": true
+    },
+    {
+      "name": "index_close",
+      "query": "index_close",
+      "search_mode": "gamma_keyset",
+      "gamma_params": {
+        "tag_slug": "indicies",
+        "limit": 100
+      },
+      "max_pages": 100,
+      "event_slug_regex": "^(?:spx-close-|sp-500-spx-(?:close-above|above)-end-)",
+      "market_filters": {
+        "question": "close|above"
+      },
+      "collect_outcomes": [
+        "all"
+      ],
+      "interval_seconds": 300,
+      "future_only": true
+    }
+  ]
+}

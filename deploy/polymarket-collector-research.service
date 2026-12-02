@@ -1,0 +1,15 @@
+[Unit]
+Description=Polymarket research orderbook collector
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/polymarket-market-collector-research
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/ubuntu/polymarket-market-collector-research/.venv/bin/python collector.py --config config.research.json
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

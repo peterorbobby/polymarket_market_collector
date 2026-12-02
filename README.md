@@ -1,126 +1,107 @@
 # Polymarket Market Collector
 
-Read-only collector for Polymarket event markets and CLOB orderbooks.
+Collects public market metadata from Polymarket Gamma and order-book snapshots
+from the CLOB API. The collector writes JSONL files by UTC date and requires no
+API keys or wallet credentials.
 
-The default config tracks the active Elon Musk tweet-count market, but the
-collector is query/filter driven so more subjects can be added without changing
-code.
+## Quick start
 
-## What It Does
+Use Python 3.12 and network access to the public Gamma and CLOB endpoints.
 
-- Searches Polymarket Gamma public search for configured subjects.
-- Falls back to Gamma `/events` search when public search is unavailable.
-- Normalizes event and market metadata.
-- Fetches CLOB orderbooks from the public `/book?token_id=...` endpoint.
-- Persists JSONL snapshots by UTC date.
-- Does not load wallet keys, sign messages, or place orders.
+```bash
+git clone https://github.com/peterorbobby/polymarket_market_collector.git
+cd polymarket_market_collector
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python collector.py --config config.research.json --subject crypto_noon --once
+```
 
-## Output
+Remove `--once` to run continuously and remove `--subject crypto_noon` to run
+the full profile. Repeat `--subject NAME` to select multiple subjects.
 
-Default output directory:
+## Configuration
+
+| File | Purpose |
+| --- | --- |
+| `config.research.json` | Research profile used by the Tokyo service |
+| `config.json` | Default profile with broader market coverage and its own sampling intervals |
+| `config.example.json` | Starting point for a custom profile |
+
+The research profile refreshes its market catalog every 120 seconds and samples
+BTC/ETH New York noon price, European big-five soccer moneyline and NBA moneyline
+every 60 seconds. The other research subjects use 300-second intervals.
+Continuous sampling follows UTC time slots. A failed discovery refresh leaves
+the last successful catalog available to the sampler.
+
+Use `interval_seconds` to override the sampling cadence for a subject.
+`event_slug_regex` filters event slugs, and `market_filters` maps Gamma market
+fields to regular expressions that all must match. Set `collect_outcomes` to
+`["yes"]` for the first outcome token, `["yes", "no"]` for the first two,
+or `["all"]` for every outcome token.
+
+## Research output
 
 ```text
-data/
-  tweets_markets/
-    elon-musk/
-      latest_markets.json
-      markets/YYYY-MM-DD.jsonl
-      orderbooks/YYYY-MM-DD.jsonl
-  mrbeast/
-    will-mrbeast-hit-billion-views-by-may-31/
-      latest_markets.json
-      markets/YYYY-MM-DD.jsonl
-      orderbooks/YYYY-MM-DD.jsonl
-  weather_temperature/
-    london/
-      latest_markets.json
-      markets/YYYY-MM-DD.jsonl
-      orderbooks/YYYY-MM-DD.jsonl
-state/
+data/research/<subject>/[<group>]/
+  latest_markets.json
+  markets/YYYY-MM-DD.jsonl
+  orderbooks/YYYY-MM-DD.jsonl
+state/research/
+  sampling/YYYY-MM-DD.jsonl
   run_state.json
 ```
 
-Each `orderbooks/*.jsonl` row includes event metadata, market metadata, token id,
-normalized `asks` and `bids`, source, and any fetch error.
+The optional group separates subjects such as daily high temperatures by city.
+`run_state.json` summarizes a one-shot run. Continuous sampling writes audit
+rows for complete, partial, no-market and missed slots under `sampling/`.
 
-## Local Run
+Order-book rows contain market and outcome token IDs, normalized bids and asks,
+scheduled and observed times, and the original CLOB timestamp when available.
+Use the outcome token ID with the market or condition ID to join market metadata
+to order books. A missed fetch and a returned book with an empty side are recorded
+separately.
 
-```bash
-cd /Users/cyberpunk/Code/polymarket_market_collector
-python3 -m venv .venv
-./.venv/bin/pip install -r requirements.txt
-cp config.example.json config.json
-./.venv/bin/python collector.py --config config.json --once
-```
+## Ubuntu systemd deployment
 
-Run continuously:
-
-```bash
-./.venv/bin/python collector.py --config config.json
-```
-
-## Add Another Subject
-
-Edit `config.json`:
-
-```json
-{
-  "name": "fed_rates",
-  "query": "fed rates",
-  "active": true,
-  "include_terms": ["fed"],
-  "exclude_terms": [],
-  "limit_per_type": 20,
-  "collect_outcomes": ["yes"]
-}
-```
-
-`collect_outcomes` supports:
-
-- `["yes"]`: only first CLOB token id, matching the existing trading pipeline.
-- `["yes", "no"]`: first and second token ids.
-- `["all"]`: all token ids returned by Gamma.
-
-For Weather Temperature events, the default config uses the Gamma
-`daily-temperature` tag and writes each city under its own folder, e.g.
-`data/weather_temperature/london/`.
-
-The default config also collects:
-
-- `tweets_markets`: each personality/account in a separate folder, including Elon.
-- `mrbeast`: each active MrBeast event in its own folder.
-- `stocks_hit_price`: stock "What will ... hit ..." events, grouped by ticker.
-- `indices_hit_price`: index hit-price events, grouped by index/ticker.
-- `commodities_high_price`: commodity hit/above events, grouped by commodity.
-- `forex_high_price`: FX hit/above events, grouped by currency pair.
-- `crypto_15m`, `crypto_hourly`, `crypto_4hour`, `crypto_daily`,
-  `crypto_weekly`, `crypto_monthly`: grouped by crypto asset.
-
-Per-subject `interval_seconds` can override the global loop cadence. The
-default config samples `crypto_15m` and `crypto_hourly` every 30 seconds,
-`crypto_4hour` every 60 seconds, and the other series every 300 seconds.
-
-## EC2 Deployment
+The research units in `deploy/` expect the checkout at
+`/home/ubuntu/polymarket-market-collector-research` and run as `ubuntu`.
+Clone into that directory and install the virtual environment there as shown
+above. Adjust the service units before copying them if the user or path differs.
 
 ```bash
-cd ~
-git clone <repo-url> polymarket_market_collector
-cd polymarket_market_collector
-python3 -m venv .venv
-./.venv/bin/pip install -r requirements.txt
-cp config.example.json config.json
-./.venv/bin/python collector.py --config config.json --once
-```
-
-Install as systemd:
-
-```bash
-sudo cp polymarket-collector.service /etc/systemd/system/polymarket-collector.service
+sudo install -m 0644 deploy/polymarket-collector-research.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable polymarket-collector
-sudo systemctl start polymarket-collector
-journalctl -u polymarket-collector -f
+sudo systemctl enable --now polymarket-collector-research.service
+journalctl -u polymarket-collector-research.service -f
 ```
 
-If you deploy under a different path or user, edit `polymarket-collector.service`
-before copying it.
+### Research data retention
+
+Run the preview from the project root after the first collection has created the
+data and sampling directories.
+
+```bash
+.venv/bin/python deploy/polymarket-research-retention.py --dry-run
+sudo install -D -m 0644 deploy/polymarket-research-retention.py /usr/local/libexec/polymarket-research-retention.py
+sudo install -m 0644 deploy/polymarket-research-retention.service deploy/polymarket-research-retention.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now polymarket-research-retention.timer
+systemctl list-timers polymarket-research-retention.timer
+```
+
+The timer runs at 00:00 UTC (08:00 Beijing time) and deletes dated local market,
+order-book and sampling files older than yesterday's UTC date. The preview lists
+the dates, file counts and sizes selected for deletion. Run
+`sudo systemctl start polymarket-research-retention.service` to apply the rule
+immediately.
+
+The research profile sets `retention_days` to `0` so the timer owns research
+cleanup. For other profiles, the collector's built-in cleanup deletes dated
+JSONL files whose UTC date is more than `retention_days` days old. The default
+is seven and zero disables it. Continuous mode runs it on startup and daily.
+
+The Tokyo deployment also uploads `data/research/` to Google Drive via a
+separate rclone job. Keep rclone credentials and collected data outside Git.
+
+For the default profile, the root-level `polymarket-collector.service` uses
+`config.json` under `/home/ubuntu/polymarket_market_collector`.

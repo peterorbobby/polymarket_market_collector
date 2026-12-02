@@ -1,0 +1,10 @@
+[Unit]
+Description=Apply Polymarket research data retention daily at 00:00 UTC
+
+[Timer]
+OnCalendar=*-*-* 00:00:00 UTC
+AccuracySec=1s
+Persistent=true
+
+[Install]
+WantedBy=timers.target
